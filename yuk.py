@@ -1,125 +1,166 @@
- 
-hp_prices = [
-    ['iphone', 15000000],
-    ['Samsung', 12000000],
-    ['vivo', 9000000],
-    ['oppo', 7000000]
-]
+# =========================
+# KASIR + LOGIN SYSTEM
+# =========================
 
-def display_Menu():
-    print("\nMenu:")
-    print("1. Lihat seluruh data")
-    print("2. Tambah data")
-    print("3. Hapus data")
-    print("4. Ubah harga")
-    print("5. Hitung rata-rata harga")
-    print("6. Keluar")
+users = {}
 
+# =========================
+# REGISTER
+# =========================
+def register():
+    print("\n=== REGISTER ===")
+    username = input("Masukkan username: ")
+    
+    if username in users:
+        print("Username sudah ada!\n")
+        return False
+    
+    password = input("Masukkan password: ")
+    users[username] = password
+    print("Register berhasil!\n")
+    return True
 
-def lihat_data():
-    print("\nData harga hp:")
-
-    if not hp_prices:
-        print("Tidak ada data.")
-        return
-
-    for i, (hp, harga) in enumerate(hp_prices, 1):
-        print(f"{i}. {hp}: Rp {harga:,}")
-
-
-def tambah_data():
-    nama = input("Masukkan nama HP: ")
-    while True:
-        try:
-            harga = int(input(f"Masukkan harga {nama}: Rp "))
-            break
-        except ValueError:
-            print("Harga harus berupa angka. Coba lagi.")
-    hp_prices.append([nama, harga])
-    print(f"{nama} berhasil ditambahkan.")
-
-
-def hapus_data():
-    if not hp_prices:
-        print("Tidak ada data untuk dihapus.")
-        return
-
-    lihat_data()
-    while True:
-        try:
-            nomor = int(input("Masukkan nomor HP yang ingin dihapus: "))
-            if 1 <= nomor <= len(hp_prices):
-                dihapus = hp_prices.pop(nomor - 1)
-                print(f"{dihapus[0]} berhasil dihapus.")
-                break
-            else:
-                print(f"Nomor harus antara 1 dan {len(hp_prices)}.")
-        except ValueError:
-            print("Masukkan nomor yang valid.")
-
-
-def ubah_harga():
-    if not hp_prices:
-        print("Tidak ada data.")
-        return
-
-    lihat_data()
-    nama = input("Masukkan nama HP yang ingin diubah harganya: ")
-
-    for hp in hp_prices:
-        if hp[0].lower() == nama.lower():
-            while True:
-                try:
-                    harga_baru = int(input(f"Masukkan harga baru untuk {hp[0]}: Rp "))
-                    break
-                except ValueError:
-                    print("Harga harus berupa angka. Coba lagi.")
-            hp[1] = harga_baru
-            print(f"Harga {hp[0]} berhasil diubah menjadi Rp {harga_baru:,}.")
-            return
-
-    print(f"HP dengan nama '{nama}' tidak ditemukan.")
-
-
-def rata_rata_harga():
-    if not hp_prices:
-        print("Tidak ada data untuk dihitung.")
-        return
-
-    total = sum(harga for _, harga in hp_prices)
-    rata = total / len(hp_prices)
-    print(f"\nJumlah data  : {len(hp_prices)} HP")
-    print(f"Total harga  : Rp {total:,}")
-    print(f"Rata-rata    : Rp {rata:,.0f}")
-
-
-def main():
-    while True:
-        display_Menu()
-
-        choice = input("Pilih menu (1-6): ")
-
-        if choice == '1':
-            lihat_data()
-
-        elif choice == '2':
-            tambah_data()
-
-        elif choice == '3':
-            hapus_data()
-
-        elif choice == '4':
-            ubah_harga()
-
-        elif choice == '5':
-            rata_rata_harga()
-
-        elif choice == '6':
-            print("Terima kasih!")
-            break
-
+# =========================
+# LOGIN
+# =========================
+def login():
+    print("\n=== LOGIN ===")
+    
+    for i in range(3):  # maksimal 3x percobaan
+        username = input("Username: ")
+        password = input("Password: ")
+        
+        if username in users and users[username] == password:
+            print("Login berhasil!\n")
+            return True
         else:
-            print("Pilihan tidak valid. Silakan coba lagi.")
+            print("Login gagal!\n")
+    
+    print("Gagal login 3x!\n")
+    return False
 
+# =========================
+# DATA KASIR
+# =========================
+menu_makanan = {
+    1: {"nama": "Nasi Goreng", "harga": 15000},
+    2: {"nama": "Mie Ayam", "harga": 12000},
+    3: {"nama": "Es Teh", "harga": 5000},
+    4: {"nama": "Jus Jeruk", "harga": 8000}
+}
 
-main()
+keranjang = []
+
+# =========================
+# FUNCTION KASIR
+# =========================
+def tampilkan_menu():
+    print("\n=== MENU ===")
+    for kode, item in menu_makanan.items():
+        print(f"{kode}. {item['nama']} - Rp{item['harga']}")
+
+def tambah_pesanan():
+    tampilkan_menu()
+    try:
+        pilihan = int(input("Pilih menu: "))
+        
+        if pilihan in menu_makanan:
+            jumlah = int(input("Jumlah: "))
+            
+            if jumlah > 0:
+                item = menu_makanan[pilihan]
+                keranjang.append({
+                    "nama": item["nama"],
+                    "harga": item["harga"],
+                    "jumlah": jumlah
+                })
+                print("Pesanan ditambahkan!\n")
+            else:
+                print("Jumlah tidak valid!\n")
+        else:
+            print("Menu tidak ada!\n")
+    except:
+        print("Input salah!\n")
+
+def hitung_total():
+    total = 0
+    for item in keranjang:
+        total += item["harga"] * item["jumlah"]
+    return total
+
+def hitung_diskon(total):
+    if total >= 50000:
+        return total * 0.1
+    return 0
+
+def cetak_struk():
+    print("\n=== STRUK ===")
+    total = 0
+    
+    for item in keranjang:
+        subtotal = item["harga"] * item["jumlah"]
+        total += subtotal
+        print(f"{item['nama']} x{item['jumlah']} = Rp{subtotal}")
+    
+    diskon = hitung_diskon(total)
+    bayar = total - diskon
+    
+    print("------------------")
+    print(f"Total  : Rp{total}")
+    print(f"Diskon : Rp{int(diskon)}")
+    print(f"Bayar  : Rp{int(bayar)}\n")
+
+# =========================
+# MENU KASIR
+# =========================
+def menu_kasir():
+    while True:
+        print("=== KASIR ===")
+        print("1. Lihat Menu")
+        print("2. Tambah Pesanan")
+        print("3. Total")
+        print("4. Cetak Struk")
+        print("5. Logout")
+        
+        pilih = input("Pilih: ")
+        
+        if pilih == "1":
+            tampilkan_menu()
+        elif pilih == "2":
+            tambah_pesanan()
+        elif pilih == "3":
+            print(f"Total: Rp{hitung_total()}\n")
+        elif pilih == "4":
+            cetak_struk()
+        elif pilih == "5":
+            print("Logout berhasil!\n")
+            break
+        else:
+            print("Pilihan salah!\n")
+
+# =========================
+# MENU UTAMA (LOGIN SYSTEM)
+# =========================
+def menu_utama():
+    while True:
+        print("=== MENU UTAMA ===")
+        print("1. Register")
+        print("2. Login")
+        print("3. Keluar")
+        
+        pilih = input("Pilih: ")
+        
+        if pilih == "1":
+            if register():
+                menu_kasir()
+        elif pilih == "2":
+            if login():
+                menu_kasir()
+        elif pilih == "3":
+            print("Program selesai.")
+            break
+        else:
+            print("Pilihan tidak valid!\n")
+
+# JALANKAN PROGRAM
+menu_utama()
